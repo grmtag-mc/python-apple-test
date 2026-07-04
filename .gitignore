@@ -1,0 +1,8 @@
+# Local credentials and personal config — never commit these
+credentials.json
+token.json
+config.yaml
+*.csv
+
+__pycache__/
+*.pyc
