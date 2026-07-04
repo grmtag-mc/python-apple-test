@@ -1,61 +1,30 @@
 # python-apple-test
 Testing how to code in Python for Apple Computers
 
-## Team meetings by project (`team_meetings.py`)
+## Team meetings by project — AI prompt kit (no Google API)
 
-Pulls upcoming meetings from your team members' Google Workspace calendars
-(any calendar that is public in the domain or shared with you), groups them
-by project based on keywords in the meeting title/description, and prints a
-report showing each meeting's name, date, time, and which team members'
-calendars it appears on. A meeting shared by several teammates shows up as
-a single entry listing all of their calendars.
+Google API access is restricted in the company Workspace, so this kit takes a
+different route: each public Workspace calendar exposes an iCal (.ics)
+subscription address that is a plain HTTPS download — no API and no
+credentials. You give an AI engine a carefully written prompt, and it
+generates the Python script that runs on your Mac.
 
-### Setup
+**Files:**
 
-1. Install dependencies:
-
-   ```
-   pip install -r requirements.txt
-   ```
-
-2. Create your config:
-
-   ```
-   cp config.example.yaml config.yaml
-   ```
-
-   Edit `config.yaml` to list your team members' email addresses and your
-   projects with the keywords that identify them.
-
-3. Set up Google API access (pick one):
-
-   * **OAuth (simplest):** In the [Google Cloud Console](https://console.cloud.google.com/),
-     enable the Google Calendar API, create an OAuth client ID of type
-     "Desktop app", and save the downloaded file as `credentials.json` next
-     to the script. The first run opens a browser to sign in; the token is
-     cached in `token.json`.
-   * **Service account:** Create a service account key and run with
-     `--service-account key.json`. Use `--impersonate you@company.com` if
-     the service account has domain-wide delegation; otherwise the
-     calendars must be shared directly with the service account's address.
-
-### Usage
-
-```
-python team_meetings.py                  # next 7 days
-python team_meetings.py --days 30        # next 30 days
-python team_meetings.py --csv report.csv # also export a CSV
-```
-
-Example output:
-
-```
-== Project X (2 meeting(s)) ==
-  2026-07-06  10:00-11:00   "Project X weekly sync"
-              calendars: alice@marketcheck.com, bob@marketcheck.com, carol@marketcheck.com
-  2026-07-08  14:00-14:30   "ProjX design review"
-              calendars: alice@marketcheck.com, carol@marketcheck.com
-```
-
-Meetings that match no project keywords are listed under **Uncategorized**
-at the end, so you can spot keywords worth adding to the config.
+- **`ai-prompt-team-meetings.md`** — the prompt. Edit Section 1 (team members
+  and their iCal calendar addresses; projects with their assigned people and
+  keywords — a many-to-many mapping), then paste the whole thing into Claude,
+  ChatGPT, or another AI engine. It returns a single-file Python script that:
+  - reads every team member's calendar for the 7 days ahead,
+  - associates each meeting with people and projects using the meeting's
+    title/description keywords plus the project membership list,
+  - collapses a meeting shared by several teammates into one line entry
+    showing the team member calendars, meeting name, date, and time,
+  - stores the report as a new note in the macOS **Notes** app (folder
+    "Team Meetings") with a plain-text backup on disk,
+  - comes with a launchd schedule that runs it automatically **every Friday
+    at 3:00 pm** for the week ahead.
+- **`Team-Meetings-Prompt-How-To-Guide.docx`** — the Word document that walks
+  through collecting the iCal addresses, customizing and running the prompt,
+  testing the script, turning on the Friday schedule, and reading the
+  resulting report. The full prompt is included as Appendix A.
